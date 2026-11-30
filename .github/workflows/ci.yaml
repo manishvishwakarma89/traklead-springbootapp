@@ -47,6 +47,16 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Check required build artifacts exist
+        run: |
+          for f in traklead-server.jar traklead-click.jar GeoLite2-Country.mmdb; do
+            if [ ! -f "$f" ]; then
+              echo "::error::Required build artifact missing: $f"
+              echo "These large binaries are gitignored and must be present to build the Docker image."
+              exit 1
+            fi
+          done
+
       - name: Set up Buildx
         uses: docker/setup-buildx-action@v3
 
