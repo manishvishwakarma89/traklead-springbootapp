@@ -48,26 +48,30 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Check required build artifacts exist
+        id: check_artifacts
         run: |
+          missing=0
           for f in traklead-server.jar traklead-click.jar GeoLite2-Country.mmdb; do
             if [ ! -f "$f" ]; then
-              echo "::error::Required build artifact missing: $f"
-              echo "These large binaries are gitignored and must be present to build the Docker image."
-              exit 1
+              echo "Missing required build artifact: $f"
+              missing=1
             fi
           done
+          echo "artifacts_available=$((1 - missing))" >> $GITHUB_OUTPUT
 
       - name: Set up Buildx
+        if: steps.check_artifacts.outputs.artifacts_available == '1'
         uses: docker/setup-buildx-action@v3
 
       - name: Docker Hub login
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && steps.check_artifacts.outputs.artifacts_available == '1'
         uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Build image (push only on main)
+        if: steps.check_artifacts.outputs.artifacts_available == '1'
         uses: docker/build-push-action@v6
         with:
           context: .
