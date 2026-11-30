@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: traklead-server
+  namespace: traklead-ns
+  labels:
+    app: traklead
+    component: server
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: traklead
+      component: server
+  template:
+    metadata:
+      labels:
+        app: traklead
+        component: server
+    spec:
+      containers:
+        - name: app
+          image: traklead-server:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 9191
+              name: http
+          envFrom:
+            - configMapRef:
+                name: traklead-app-config
+            - secretRef:
+                name: traklead-db-secret
+          env:
+            - name: TZ
+              value: UTC
+          resources:
+            limits:
+              memory: 512Mi
+              cpu: "1.0"
+            requests:
+              memory: 256Mi
+              cpu: "0.5"
+          livenessProbe:
+            tcpSocket:
+              port: 9191
+            initialDelaySeconds: 90
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 5
+          readinessProbe:
+            tcpSocket:
+              port: 9191
+            initialDelaySeconds: 60
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3

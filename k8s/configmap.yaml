@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: traklead-app-config
+  namespace: traklead-ns
+  labels:
+    app: traklead
+    component: server
+data:
+  SPRING_PROFILES_ACTIVE: docker
+  SPRING_DATASOURCE_URL: jdbc:postgresql://traklead-db:5432/owexa_media?rewriteBatchedStatements=true
+  TZ: UTC

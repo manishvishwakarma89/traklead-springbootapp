@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: traklead-db
+  namespace: traklead-ns
+  labels:
+    app: traklead
+    component: database
+spec:
+  serviceName: traklead-db
+  replicas: 1
+  selector:
+    matchLabels:
+      app: traklead
+      component: database
+  template:
+    metadata:
+      labels:
+        app: traklead
+        component: database
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports:
+            - containerPort: 5432
+              name: postgres
+          envFrom:
+            - secretRef:
+                name: traklead-db-secret
+          env:
+            - name: POSTGRES_DB
+              valueFrom:
+                secretKeyRef:
+                  name: traklead-db-secret
+                  key: DB_NAME
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: traklead-db-secret
+                  key: DB_USERNAME
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: traklead-db-secret
+                  key: DB_PASSWORD
+          volumeMounts:
+            - name: db-storage
+              mountPath: /var/lib/postgresql/data
+            - name: init-scripts
+              mountPath: /docker-entrypoint-initdb.d
+          resources:
+            limits:
+              memory: 256Mi
+              cpu: "500m"
+            requests:
+              memory: 128Mi
+              cpu: "250m"
+      volumes:
+        - name: db-storage
+          persistentVolumeClaim:
+            claimName: traklead-db-pvc
+        - name: init-scripts
+          configMap:
+            name: traklead-db-init-scripts
+  volumeClaimTemplates:
+    - metadata:
+        name: db-storage
+      spec:
+        accessModes: [ReadWriteOnce]
+        storageClassName: standard
+        resources:
+          requests:
+            storage: 5Gi

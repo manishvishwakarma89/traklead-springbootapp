@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: traklead-db-init-scripts
+  namespace: traklead-ns
+  labels:
+    app: traklead
+    component: database
+data:
+  # Placeholder for database initialization SQL scripts.
+  # Add .sql files here (e.g. 01-init.sql) and they will be mounted
+  # into /docker-entrypoint-initdb.d on the PostgreSQL container.
+  README: "Drop SQL init scripts into this ConfigMap to initialize the owexa_media database on first startup."

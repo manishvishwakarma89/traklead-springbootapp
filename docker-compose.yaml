@@ -14,12 +14,14 @@ services:
       - "9191:9191"
     environment:
       - SPRING_PROFILES_ACTIVE=docker
-      - SPRING_DATASOURCE_URL=jdbc:postgresql://127.0.0.1:5432/owexa_media?rewriteBatchedStatements=true
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://traklead-db:5432/owexa_media?rewriteBatchedStatements=true
       - SPRING_DATASOURCE_USERNAME=${DB_USERNAME}
       - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
       - TZ=UTC
     networks:
       - traklead-network
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       traklead-db:
         condition: service_healthy
@@ -57,7 +59,7 @@ services:
     networks:
       - traklead-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d traklead"]
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d ${DB_NAME}"]
       interval: 10s
       timeout: 5s
       retries: 5
