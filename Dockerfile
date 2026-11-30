@@ -2,6 +2,7 @@ FROM eclipse-temurin:25-jre-alpine
 WORKDIR /app
 
 RUN apk update && apk upgrade --no-cache
+RUN apk add --no-cache curl
 RUN addgroup -S appuser && adduser -S -G appuser appuser
 
 # FIX: Separate the copy commands cleanly
@@ -13,6 +14,6 @@ COPY GeoLite2-Country.mmdb GeoLite2-Country.mmdb
 RUN chown -R appuser:appuser /app
 USER appuser
 
-EXPOSE 8080
+EXPOSE 9191
 
 ENTRYPOINT ["java", "-XX:+UseContainerSupport", "-jar", "app.jar"]
