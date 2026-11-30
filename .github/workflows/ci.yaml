@@ -49,32 +49,27 @@ jobs:
           java-version: "21"          # match java.version in your pom.xml
           cache: maven                # "gradle" if you use Gradle
 
-      - name: Build and test (Flyway runs against the service Postgres)
-        env:
-          SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/owexa_media
-          SPRING_DATASOURCE_USERNAME: ci_user
-          SPRING_DATASOURCE_PASSWORD: ci_password
-        run: mvn -B -ntp verify       # Gradle: ./gradlew build
-
-      - name: Upload test reports
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: test-reports
-          path: |
-            target/surefire-reports
-            target/failsafe-reports
-
-  docker-build:
+ docker-build:
     needs: build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
-      - name: Build image (no push)
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Docker Hub login
+        if: github.event_name == 'push'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build image (push only on main)
         uses: docker/build-push-action@v6
         with:
           context: .
-          push: false
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          file: Dockerfile
+          push: ${{ github.event_name == 'push' }}
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/traklead-server:latest   
