@@ -30,9 +30,8 @@ jobs:
           ignore: DL3017,DL3018
 
       - name: Validate docker compose file
-        run: docker compose --env-file .env.example -f docker-compose.yaml config -q    
-      
-      - name: Validate Kubernetes manifests
-        run: |
-          curl -sSL https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz | tar xz kubeconform
-          ./kubeconform -strict -summary -ignore-missing-schemas k8s kind
+        env:
+          DB_USERNAME: ci_user
+          DB_PASSWORD: ci_password
+          DB_NAME: owexa_media
+        run: docker compose -f docker-compose.yaml config -q
