@@ -27,6 +27,32 @@ jobs:
       - name: Checkstyle
         run: mvn -B -ntp checkstyle:check
 
+<<<<<<< HEAD
+=======
+      - name: Lint YAML
+        run: |
+          pip install --quiet yamllint
+          yamllint -d "{extends: relaxed, rules: {line-length: {max: 160}}}" .github k8s kind docker-compose.yaml
+
+      - name: Lint Dockerfile
+        uses: hadolint/hadolint-action@v3.1.0
+        with:
+          dockerfile: Dockerfile
+          ignore: DL3017,DL3018        # unpinned apk upgrade/add are intentional
+
+      - name: Validate docker compose file
+        env:
+          DB_USERNAME: ci_user
+          DB_PASSWORD: ci_password
+          DB_NAME: ci_db
+        run: docker compose -f docker-compose.yaml config -q
+
+      - name: Validate Kubernetes manifests
+        run: |
+          curl -sSL https://github.com/yannh/kubeconform/releases/download/v0.4.17/kubeconform-linux-amd64.tar.gz | tar xz kubeconform
+          ./kubeconform -strict -summary -ignore-missing-schemas k8s
+
+>>>>>>> 06461b9 (Clean up repo: remove recovered pom, add .gitignore, update CI)
   build:
     needs: lint
     runs-on: ubuntu-latest
