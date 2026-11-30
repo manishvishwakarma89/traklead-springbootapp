@@ -1,0 +1,13 @@
+name: CI
+on:
+  push:
+    branches: [main]
+
+jobs:
+  code:
+    runs-on: ubuntu-latest
+    steps:
+        - name: Chekout code
+          uses: 
+            - name: actions
+      
