@@ -5,6 +5,10 @@ on:
   push:
     branches: [main]
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -47,9 +51,25 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"          # match java.version in your pom.xml
-          cache: maven                # "gradle" if you use Gradle
+          cache: maven
 
- docker-build:
+      - name: Build and test (Flyway runs against the service Postgres)
+        env:
+          SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/owexa_media
+          SPRING_DATASOURCE_USERNAME: ci_user
+          SPRING_DATASOURCE_PASSWORD: ci_password
+        run: mvn -B -ntp verify
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            target/surefire-reports
+            target/failsafe-reports
+
+  docker-build:
     needs: build
     runs-on: ubuntu-latest
     steps:
@@ -72,4 +92,6 @@ jobs:
           context: .
           file: Dockerfile
           push: ${{ github.event_name == 'push' }}
-          tags: ${{ secrets.DOCKERHUB_USERNAME }}/traklead-server:latest   
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/traklead-server:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/traklead-server:${{ github.sha }}
