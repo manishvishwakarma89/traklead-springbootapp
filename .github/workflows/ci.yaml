@@ -30,12 +30,8 @@ jobs:
           ignore: DL3017,DL3018
 
       - name: Validate docker compose file
-        env:
-          DB_USERNAME: ci_user
-          DB_PASSWORD: ci_password
-          DB_NAME: ci_db
-        run: docker compose -f docker-compose.yaml config -q
-
+        run: docker compose --env-file .env.example -f docker-compose.yaml config -q    
+      
       - name: Validate Kubernetes manifests
         run: |
           curl -sSL https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz | tar xz kubeconform
