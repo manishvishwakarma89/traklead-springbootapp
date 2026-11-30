@@ -26,10 +26,11 @@ metadata:
     app: traklead
     component: server
 spec:
-  type: ClusterIP
+  type: NodePort
   ports:
     - port: 9191
       targetPort: 9191
+      nodePort: 30091
       name: http
   selector:
     app: traklead
